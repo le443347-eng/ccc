@@ -1,0 +1,10 @@
+
+Package: com.vs40layers.tweak
+Name: VS40Layers
+Version: 1.0.0
+Architecture: iphoneos-arm
+Description: Video Star layer patch test
+Maintainer: hson
+Author: hson
+Section: Tweaks
+Depends: mobilesubstrate
