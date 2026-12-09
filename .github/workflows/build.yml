@@ -1,0 +1,56 @@
+
+name: Build iOS Dylib
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            clang \
+            make \
+            perl \
+            git \
+            curl \
+            unzip \
+            xz-utils
+
+      - name: Install Theos
+        run: |
+          git clone --recursive \
+            https://github.com/theos/theos.git \
+            $HOME/theos
+
+          echo "THEOS=$HOME/theos" >> $GITHUB_ENV
+          echo "$HOME/theos/bin" >> $GITHUB_PATH
+
+      - name: Build
+        run: |
+          export THEOS="$HOME/theos"
+          make clean
+          make
+
+      - name: Locate dylib
+        run: |
+          find . -type f -name "*.dylib"
+
+      - name: Upload dylib artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: iOS-dylib
+          path: |
+            .theos/obj/*.dylib
+            packages/*.deb
+          if-no-files-found: warn
